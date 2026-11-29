@@ -109,6 +109,7 @@ app.include_router(system.router)
 
 
 @app.get("/health")
+@app.get("/api/health")
 async def health_check():
     return {
         "status": "ok",
