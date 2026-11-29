@@ -57,17 +57,19 @@ class Settings(BaseSettings):
     RAZORPAY_PRO_PLAN_ID: str = "plan_notifyyme_family_pro"
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    FRONTEND_URL: str = ""
     CORS_ORIGIN_REGEX: str = r"https://.*\.vercel\.app"
     CONFIDENCE_THRESHOLD: float = 0.80
     FREE_MONTHLY_SCAN_LIMIT: int = 5
 
     @property
     def cors_origin_list(self) -> List[str]:
-        origins = [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        raw = ",".join(filter(None, [self.CORS_ORIGINS, self.FRONTEND_URL]))
+        origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
         for local_origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
             if local_origin not in origins:
                 origins.append(local_origin)
-        return origins
+        return list(dict.fromkeys(origins))
 
 
 @lru_cache

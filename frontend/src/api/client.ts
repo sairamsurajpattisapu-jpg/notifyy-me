@@ -27,10 +27,11 @@ import type {
   SystemIntegrationsUpdate,
 } from "../types/dawalens";
 
-const API_BASE = (
-  (import.meta as unknown as { env?: Record<string, string> }).env
-    ?.VITE_API_BASE_URL || ""
-).replace(/\/+$/, "");
+const _env = (import.meta as unknown as { env?: Record<string, string> }).env;
+const API_BASE = (_env?.VITE_API_URL || _env?.VITE_API_BASE_URL || "").replace(
+  /\/+$/,
+  ""
+);
 
 const ACCESS_KEY = "dawalens_access_token";
 const REFRESH_KEY = "dawalens_refresh_token";
