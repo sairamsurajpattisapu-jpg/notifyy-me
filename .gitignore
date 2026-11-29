@@ -1,0 +1,30 @@
+# Environment & Secrets
+.env
+backend/.env
+frontend/.env
+frontend/.env.local
+*.env.production
+
+# Python / Backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+backend/dawalens.db
+backend/dawalens_local.db
+backend/data/*.csv
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
