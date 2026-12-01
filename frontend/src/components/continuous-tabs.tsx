@@ -1,111 +1,73 @@
 "use client";
 
-import { useState, useEffect, type FC } from "react";
-import { motion, LayoutGroup } from "motion/react";
+import { type FC } from "react";
+import { LayoutGroup, motion } from "motion/react";
 
-/* ---------- Types ---------- */
 interface TabItem {
-    id: string;
-    label: string;
+  id: string;
+  label: string;
 }
 
 interface ContinuousTabsProps {
-    tabs?: TabItem[];
-    defaultActiveId?: string;
-    activeId?: string;
-    onChange?: (id: string) => void;
+  tabs?: TabItem[];
+  defaultActiveId?: string;
+  activeId?: string;
+  onChange?: (id: string) => void;
 }
 
-/* ---------- Defaults ---------- */
 const DEFAULT_TABS: TabItem[] = [
-    { id: "home", label: "Home" },
-    { id: "interactions", label: "Interactions" },
-    { id: "resources", label: "Resources" },
-    { id: "docs", label: "Docs" },
+  { id: "SCAN", label: "Scan & Safety Audit" },
+  { id: "ROUTINE", label: "Elder Pill Routine" },
+  { id: "TRENDS", label: "Lab Trends" },
 ];
 
 export const ContinuousTabs: FC<ContinuousTabsProps> = ({
-    tabs = DEFAULT_TABS,
-    defaultActiveId = "home",
-    activeId,
-    onChange,
+  tabs = DEFAULT_TABS,
+  defaultActiveId = "SCAN",
+  activeId,
+  onChange,
 }) => {
-    const [internalActive, setInternalActive] = useState<string>(defaultActiveId);
-    const active = activeId ?? internalActive;
-    const [isMounted, setIsMounted] = useState<boolean>(false);
+  const active = activeId ?? defaultActiveId;
 
-    useEffect(() => {
-        requestAnimationFrame(() => setIsMounted(true));
-    }, []);
-
-    const handleChange = (id: string) => {
-        setInternalActive(id);
-        onChange?.(id);
-    };
-
-    if (!isMounted) return null;
-
-    return (
-        <LayoutGroup>
-            <nav
-                className="
-          relative flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5
-            rounded-full
-            border border-[#E5E5E9] dark:border-zinc-800
-            bg-gradient-to-b from-[#ffffff] to-[#e9e9f2]
-            dark:from-zinc-900 dark:to-zinc-950
-            shadow-[inset_0_-2px_4px_rgba(0,0,0,0.08),
-                    inset_0_1px_0_rgba(255,255,255,0.9),
-                    0_4px_12px_rgba(0,0,0,0.03)]
-            dark:shadow-[inset_0_-2px_4px_rgba(0,0,0,0.5),
-                    inset_0_1px_0_rgba(255,255,255,0.05),
-                    0_10px_20px_rgba(0,0,0,0.4)]
-            transition-all duration-300
-          "
+  return (
+    <LayoutGroup>
+      <nav
+        aria-label="Primary clinical workspace navigation"
+        className="relative inline-flex flex-wrap items-center gap-1 rounded-2xl border border-slate-900/[0.08] bg-white/85 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_10px_-2px_rgba(15,23,42,0.06)] backdrop-blur-md"
+      >
+        {tabs.map((tab) => {
+          const isActive = active === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onChange?.(tab.id)}
+              className="relative min-h-[42px] rounded-xl px-4 py-2 text-xs font-bold outline-none transition-colors sm:px-5 sm:text-sm"
             >
-                {tabs.map((tab) => {
-                    const isActive = active === tab.id;
-
-                    return (
-                        <button
-                            key={tab.id}
-                            onClick={() => handleChange(tab.id)}
-                            className="relative px-4 py-2 sm:px-6 sm:py-3 rounded-full outline-none"
-                        >
-                            {/* Active pill */}
-                            {isActive && (
-                                <motion.div
-                                    layoutId="active-pill"
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 380,
-                                        damping: 30,
-                                        mass: 0.9,
-                                    }}
-                                    className="
-                      absolute inset-0 rounded-full
-                      bg-[#252528] dark:bg-zinc-100
-                      shadow-xs
-                    "
-                                />
-                            )}
-
-                            {/* Text */}
-                            <motion.span
-                                layout="position"
-                                className={`relative z-10 text-sm sm:text-base font-semibold transition-colors duration-200
-                    ${isActive
-                                        ? "text-[#EDEDEC] dark:text-zinc-950"
-                                        : "text-[#343437] dark:text-zinc-500 hover:text-[#62625D] dark:hover:text-zinc-300"
-                                    }
-                  `}
-                            >
-                                {tab.label}
-                            </motion.span>
-                        </button>
-                    );
-                })}
-            </nav>
-        </LayoutGroup>
-    );
+              {isActive && (
+                <motion.div
+                  layoutId="activeNavPill"
+                  transition={{
+                    type: "spring",
+                    stiffness: 380,
+                    damping: 32,
+                  }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-b from-teal-700 to-teal-800 shadow-[0_2px_8px_-1px_rgba(15,118,110,0.4),inset_0_1px_0_rgba(255,255,255,0.18)]"
+                />
+              )}
+              <span
+                className={`relative z-10 transition-colors duration-150 ${
+                  isActive
+                    ? "text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </LayoutGroup>
+  );
 };

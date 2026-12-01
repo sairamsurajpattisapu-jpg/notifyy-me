@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, X } from "lucide-react";
+import { Award, X } from "lucide-react";
 import ChangeablePricingSection, {
   type Plan,
 } from "@/components/changeable-pricing-section";
@@ -26,7 +26,7 @@ const DAWALENS_PLANS: Plan[] = [
   {
     id: "pro",
     name: "Notifyy Me Family Pro",
-    description: "Complete elder care & longitudinal biomarker tracking",
+    description: "Complete elder care & long-term lab history tracking",
     priceMonthly: "₹199",
     priceYearly: "₹1,499",
     badge: "Best Value",
@@ -77,7 +77,7 @@ export function PricingModal({ onClose }: PricingModalProps) {
       <div className="clinical-card max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-600" />
+            <Award className="h-5 w-5 text-amber-600" />
             <h2
               id="pricing-modal-title"
               className="text-lg font-extrabold text-slate-900"

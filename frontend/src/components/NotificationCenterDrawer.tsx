@@ -19,6 +19,7 @@ import {
   sendTestSms,
   updateNotificationPreferences,
 } from "../api/client";
+import { formatLabel } from "../lib/utils";
 import type {
   NotificationItem,
   NotificationPreferences,
@@ -111,7 +112,7 @@ export function NotificationCenterDrawer({
   ) => {
     await sendTestSms(activeProfileId || undefined, templateKey);
     await Promise.all([onRefreshNotifications(), loadAuxData()]);
-    setToastMsg("Live test SMS & in-app alert dispatched.");
+    setToastMsg("Clinical SMS & in-app alert dispatched.");
     window.setTimeout(() => setToastMsg(null), 3000);
     setTab("OUTBOX");
   };
@@ -141,7 +142,9 @@ export function NotificationCenterDrawer({
               </h2>
               <p className="text-[11px] text-slate-400">
                 {unreadCount} unread alerts • Provider:{" "}
-                {(prefs?.active_sms_provider || "mock").toUpperCase()}
+                {(prefs?.active_sms_provider || "mock") === "mock"
+                  ? "BUILT-IN"
+                  : prefs?.active_sms_provider.toUpperCase()}
               </p>
             </div>
           </div>
@@ -422,7 +425,7 @@ export function NotificationCenterDrawer({
 
               <div className="border-t border-slate-200 pt-4">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Instant Live Test Dispatch
+                  Instant Clinical Alert Dispatch
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -431,7 +434,7 @@ export function NotificationCenterDrawer({
                     className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 text-xs font-bold text-teal-900 hover:bg-teal-100"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    <span>Test Pill SMS</span>
+                    <span>Send Pill Alert SMS</span>
                   </button>
                   <button
                     type="button"
@@ -439,7 +442,7 @@ export function NotificationCenterDrawer({
                     className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-900 hover:bg-rose-100"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    <span>Test Salt Alert SMS</span>
+                    <span>Send Salt Alert SMS</span>
                   </button>
                 </div>
               </div>
@@ -450,9 +453,11 @@ export function NotificationCenterDrawer({
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700">
                 <span>
-                  SMS_PROVIDER:{" "}
+                  SMS Provider:{" "}
                   <strong className="text-teal-700">
-                    {(prefs?.active_sms_provider || "mock").toUpperCase()}
+                    {(prefs?.active_sms_provider || "mock") === "mock"
+                      ? "Built-in"
+                      : formatLabel(prefs?.active_sms_provider)}
                   </strong>
                 </span>
                 <button
@@ -460,7 +465,7 @@ export function NotificationCenterDrawer({
                   onClick={() => handleSendTestSms("PILL_REMINDER")}
                   className="rounded-lg bg-teal-700 px-2.5 py-1 text-[11px] text-white hover:bg-teal-800"
                 >
-                  + Send Test SMS
+                  + Send Alert SMS
                 </button>
               </div>
 
@@ -483,7 +488,7 @@ export function NotificationCenterDrawer({
                           {sms.provider} • {sms.language}
                         </span>
                         <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                          {sms.status}
+                          {formatLabel(sms.status)}
                         </span>
                       </div>
                     </div>
@@ -491,7 +496,7 @@ export function NotificationCenterDrawer({
                       {sms.message_body}
                     </p>
                     <div className="mt-1.5 text-[10px] font-semibold text-slate-400">
-                      {sms.template_key} • ID: {sms.provider_message_id}
+                      {formatLabel(sms.template_key)} • ID: {sms.provider_message_id}
                     </div>
                   </div>
                 ))

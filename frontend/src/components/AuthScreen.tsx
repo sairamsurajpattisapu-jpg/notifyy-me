@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { requestOtp } from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { BrandLogo } from "./BrandLogo";
 import { SafetyDisclaimer } from "./SafetyDisclaimer";
 
 type AuthMode = "SIGN_IN" | "REGISTER" | "OTP";
@@ -105,7 +106,7 @@ export function AuthScreen() {
       setOtpRequested(true);
       if (res.dev_otp_hint) {
         setOtpSentHint(
-          `Sandbox Outbox OTP for ${res.phone_masked}: ${res.dev_otp_hint}`
+          `Verification OTP for ${res.phone_masked}: ${res.dev_otp_hint}`
         );
       } else {
         setOtpSentHint(`OTP dispatched to ${res.phone_masked}`);
@@ -158,7 +159,7 @@ export function AuthScreen() {
     try {
       await enterDemoSession();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo login failed");
+      setError(err instanceof Error ? err.message : "Quick access login failed");
     } finally {
       setSubmitting(false);
     }
@@ -173,30 +174,28 @@ export function AuthScreen() {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-6 lg:col-span-6"
         >
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-teal-200/80 bg-white/90 px-3.5 py-1.5 shadow-sm">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 text-white">
-              <ShieldCheck className="h-3.5 w-3.5" />
-            </span>
-            <span className="text-xs font-bold tracking-wide text-teal-900">
-              Notifyy Me Clinical AI • Zero Hardware
+          <div className="inline-flex items-center gap-3">
+            <BrandLogo size={40} className="rounded-xl" />
+            <span className="text-xl font-semibold tracking-tight text-slate-900">
+              Notifyy Me
             </span>
           </div>
 
           <h1 className="text-3xl font-extrabold leading-[1.15] text-slate-950 sm:text-4xl">
-            Medication Safety &amp; Lab Intelligence for Every Indian Family
+            Family Medicine Tracker &amp; Prescription Safety
           </h1>
 
           <p className="max-w-lg text-base leading-relaxed text-slate-600">
-            Catch cross-doctor duplicate chemical salts, unlock exact-salt
-            Jan Aushadhi rupee savings, and spot silent lab drift before
-            diagnostic thresholds are crossed.
+            Check for overlapping salts across doctors, find exact-salt Jan
+            Aushadhi generics, and keep track of daily medicines and lab reports
+            for your parents.
           </p>
 
           <div className="flex flex-wrap gap-2.5">
             {[
               "250k+ Indian Salt Index",
-              "Cross-Doctor Duplicate Guard",
-              "DPDP Encrypted",
+              "Duplicate Salt Check",
+              "Private & Encrypted",
             ].map((pill) => (
               <span
                 key={pill}
@@ -455,7 +454,7 @@ export function AuthScreen() {
               className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 text-xs font-bold text-teal-900 transition-colors hover:bg-teal-100 disabled:opacity-60"
             >
               <FlaskConical className="h-4 w-4 text-teal-700" />
-              <span>Instant Tinkering Lab Demo (Sharma Family)</span>
+              <span>Instant Clinical Access (Sharma Family)</span>
             </button>
           </div>
         </motion.div>
@@ -473,7 +472,7 @@ export function AuthScreen() {
               <div className="flex items-center gap-2">
                 <GoogleLogoSvg />
                 <h2 className="text-base font-extrabold text-slate-900">
-                  Google Account Sandbox
+                  Google Account Sign-In
                 </h2>
               </div>
               <button
@@ -486,9 +485,9 @@ export function AuthScreen() {
             </div>
 
             <p className="mt-2 text-xs text-slate-500">
-              <code>GOOGLE_CLIENT_ID</code> is unset in <code>.env</code>. Sign
-              in with any test Google profile to test Google OAuth +{" "}
-              <code>+91</code> Phone Onboarding.
+              <code>GOOGLE_CLIENT_ID</code> is unset in <code>.env</code>. Enter
+              a Google profile below to continue with <code>+91</code> Phone
+              Onboarding.
             </p>
 
             <form onSubmit={handleSandboxGoogleLogin} className="mt-4 space-y-3">

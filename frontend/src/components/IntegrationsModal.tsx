@@ -200,7 +200,7 @@ export function IntegrationsModal({
                 }
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold"
               >
-                <option value="mock">Mock Sandbox Outbox</option>
+                <option value="mock">Built-in Clinical Outbox</option>
                 <option value="fast2sms">Fast2SMS (India DLT)</option>
                 <option value="msg91">MSG91 (India DLT)</option>
                 <option value="twilio">Twilio</option>

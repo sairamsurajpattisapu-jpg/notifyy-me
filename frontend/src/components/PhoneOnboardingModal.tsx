@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, KeyRound, Phone, ShieldCheck, Sparkles, X } from "lucide-react";
+import { CheckCircle2, KeyRound, Phone, ShieldCheck, X } from "lucide-react";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { requestOtp } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -47,7 +47,7 @@ export function PhoneOnboardingModal({
       const res = await requestOtp(fullPhone);
       setOtpRequested(true);
       if (res.dev_otp_hint) {
-        setOtpHint(`Sandbox OTP: ${res.dev_otp_hint}`);
+        setOtpHint(`Verification OTP: ${res.dev_otp_hint}`);
       } else {
         setOtpHint(`OTP sent to ${res.phone_masked}`);
       }
@@ -279,8 +279,8 @@ export function PhoneOnboardingModal({
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
-            <span>DPDP Act aligned • Masked in logs (+91-98XXXX3210)</span>
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            <span>Privacy-first • Masked in logs (+91-98XXXX3210)</span>
+            <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
           </div>
         </form>
       </div>

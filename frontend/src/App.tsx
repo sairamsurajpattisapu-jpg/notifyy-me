@@ -24,14 +24,20 @@ import {
   type IngestStageEvent,
 } from "./api/client";
 import { AddProfileModal } from "./components/AddProfileModal";
+import { AnimatedNumber } from "./components/AnimatedNumber";
 import { AuthScreen } from "./components/AuthScreen";
 import { ConfidenceModal } from "./components/ConfidenceModal";
 import { HeaderBar } from "./components/HeaderBar";
 import { IntegrationsModal } from "./components/IntegrationsModal";
 import { LabTrendsView } from "./components/LabTrendsView";
 import { LiveAuditDrawer } from "./components/LiveAuditDrawer";
+import { LiveDoseBanner } from "./components/LiveDoseBanner";
 import { NotificationCenterDrawer } from "./components/NotificationCenterDrawer";
 import { PhoneOnboardingModal } from "./components/PhoneOnboardingModal";
+import {
+  PillReminderModal,
+  type ReminderTarget,
+} from "./components/PillReminderModal";
 import { PillRoutineView } from "./components/PillRoutineView";
 import { PricingModal } from "./components/PricingModal";
 import { QuickAddMedicineModal } from "./components/QuickAddMedicineModal";
@@ -125,6 +131,10 @@ export default function App() {
   const [savingRoutine, setSavingRoutine] = useState(false);
   const [routineSavedBanner, setRoutineSavedBanner] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [reminderTarget, setReminderTarget] = useState<ReminderTarget | null>(
+    null
+  );
+  const [snoozeToast, setSnoozeToast] = useState<string | null>(null);
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === selectedProfileId) || null,
@@ -335,7 +345,7 @@ export default function App() {
     setSavingsAnalysis(sc.savings_analysis);
     setTotalMonthlySavings(sc.total_monthly_savings_inr);
     setTelemetry(sc.telemetry_ms);
-    setExtractionEngine("sandbox-fixture");
+    setExtractionEngine("clinical-benchmark");
     setExtractionNotice(null);
     setPiiRedactedCount(2);
 
@@ -460,6 +470,38 @@ export default function App() {
     await refreshNotifications();
   };
 
+  const handlePreviewNextReminder = () => {
+    if (!schedule) return;
+    const groups = [
+      { slot: "morning", label: "8:00 AM", items: schedule.morning },
+      { slot: "afternoon", label: "1:30 PM", items: schedule.afternoon },
+      { slot: "night", label: "9:30 PM", items: schedule.night },
+      { slot: "sos", label: "As Needed", items: schedule.sos },
+    ];
+    for (const g of groups) {
+      const next = g.items.find((i) => !i.taken_today);
+      if (next) {
+        setReminderTarget({ item: next, slot: g.slot, slotTimeLabel: g.label });
+        return;
+      }
+    }
+    for (const g of groups) {
+      if (g.items.length > 0) {
+        setReminderTarget({
+          item: g.items[0],
+          slot: g.slot,
+          slotTimeLabel: g.label,
+        });
+        return;
+      }
+    }
+  };
+
+  const handleSnoozeReminder = (brandName: string) => {
+    setSnoozeToast(`Snoozed ${brandName} reminder for 10 minutes.`);
+    window.setTimeout(() => setSnoozeToast(null), 4000);
+  };
+
   const scheduledItems = schedule
     ? [...schedule.morning, ...schedule.afternoon, ...schedule.night]
     : [];
@@ -493,6 +535,8 @@ export default function App() {
         onToggleLiveAudit={() => setLiveAuditOpen((v) => !v)}
         telemetryCount={telemetryCount}
         unreadAlertCount={unreadCount}
+        notifications={notifications}
+        onPreviewNextReminder={handlePreviewNextReminder}
         onOpenNotifications={() => setNotificationsOpen(true)}
         onOpenPhoneOnboarding={() => setPhoneModalOpen(true)}
         onOpenIntegrations={() => setIntegrationsOpen(true)}
@@ -505,17 +549,17 @@ export default function App() {
             activeId={activeTab}
             onChange={(id) => setActiveTab(id as ActiveTab)}
             tabs={[
-              { id: "SCAN", label: "Scan & Safety Audit" },
+              { id: "SCAN", label: "Check Prescription" },
               {
                 id: "ROUTINE",
-                label: `Elder Pill Routine (${activeMedCount})`,
+                label: `Daily Medicines (${activeMedCount})`,
               },
               {
                 id: "TRENDS",
                 label:
                   driftCount > 0
-                    ? `Lab Trends • ${driftCount} Drift`
-                    : "Lab Trends & Doctor Brief",
+                    ? `Lab History • ${driftCount} Alert`
+                    : "Lab History",
               },
             ]}
           />
@@ -530,16 +574,18 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             className="clinical-card-hover p-4"
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span>Active Medications</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Today&apos;s Doses</span>
               <Pill className="h-4 w-4 text-teal-700" />
             </div>
-            <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+            <div className="mt-2 flex items-baseline gap-2 font-mono tabular-nums">
               <span className="text-2xl font-extrabold text-slate-900">
-                {activeMedCount}
+                <AnimatedNumber value={activeMedCount} />
               </span>
-              <span className="text-xs font-semibold text-teal-700">
-                {takenMedIds.size}/{uniqueMedIds.size} taken ({adherencePct}%)
+              <span className="font-sans text-xs font-semibold text-teal-700">
+                <AnimatedNumber value={takenMedIds.size} /> of{" "}
+                <AnimatedNumber value={uniqueMedIds.size} /> taken (
+                <AnimatedNumber value={adherencePct} suffix="%" />)
               </span>
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
@@ -556,8 +602,8 @@ export default function App() {
             transition={{ delay: 0.04 }}
             className="clinical-card-hover p-4"
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span>Cross-Doctor Salt Guard</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Duplicate Salts</span>
               {duplicateAlerts.length > 0 ? (
                 <ShieldAlert className="h-4 w-4 text-rose-600" />
               ) : (
@@ -566,13 +612,13 @@ export default function App() {
             </div>
             <div className="mt-2.5">
               {duplicateAlerts.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-extrabold text-rose-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" />
-                  Duplicate Salt ({duplicateAlerts.length})
+                  {duplicateAlerts.length} overlapping salts found
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
-                  Zero Salt Clashes
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                  No duplicate salts
                 </span>
               )}
             </div>
@@ -584,16 +630,16 @@ export default function App() {
             transition={{ delay: 0.08 }}
             className="clinical-card-hover p-4"
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span>Monthly Generic Savings</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Generic Savings</span>
               <IndianRupee className="h-4 w-4 text-emerald-600" />
             </div>
-            <div className="mt-2 flex items-baseline gap-1.5 tabular-nums">
+            <div className="mt-2 flex items-baseline gap-1.5 font-mono tabular-nums">
               <span className="text-2xl font-extrabold text-emerald-700">
-                ₹{totalMonthlySavings.toFixed(0)}
+                ₹<AnimatedNumber value={totalMonthlySavings} />
               </span>
-              <span className="text-xs font-medium text-slate-500">
-                /mo Jan Aushadhi
+              <span className="font-sans text-xs font-medium text-slate-500">
+                / month via Jan Aushadhi
               </span>
             </div>
           </motion.div>
@@ -606,18 +652,18 @@ export default function App() {
             transition={{ delay: 0.12 }}
             className="clinical-card-hover p-4 text-left"
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span>Biomarker Trajectory</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Lab Alerts</span>
               <Activity className="h-4 w-4 text-amber-600" />
             </div>
             <div className="mt-2.5">
               {driftCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-800 tabular-nums">
-                  {driftCount} Pre-Threshold Drift
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 tabular-nums">
+                  {driftCount} {driftCount === 1 ? "value" : "values"} near limit
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
-                  All Markers Stable ({trends.length})
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                  All {trends.length} labs normal
                 </span>
               )}
             </div>
@@ -631,6 +677,27 @@ export default function App() {
           >
             {apiError}
           </div>
+        )}
+
+        {snoozeToast && (
+          <div
+            role="status"
+            className="mb-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-900"
+          >
+            {snoozeToast}
+          </div>
+        )}
+
+        {activeTab === "SCAN" && (
+          <LiveDoseBanner
+            schedule={schedule}
+            adherencePct={adherencePct}
+            takenCount={takenMedIds.size}
+            totalCount={uniqueMedIds.size}
+            onTakeDose={handleToggleTaken}
+            onPreviewReminder={setReminderTarget}
+            onOpenRoutineTab={() => setActiveTab("ROUTINE")}
+          />
         )}
 
         {activeTab === "SCAN" && (
@@ -672,6 +739,7 @@ export default function App() {
             loading={scheduleLoading}
             onToggleTaken={handleToggleTaken}
             onDeleteMed={handleDeleteMed}
+            onPreviewReminder={setReminderTarget}
           />
         )}
 
@@ -759,6 +827,15 @@ export default function App() {
           }}
         />
       )}
+
+      <PillReminderModal
+        target={reminderTarget}
+        profileName={activeProfile?.full_name || "Patient"}
+        language={language}
+        onClose={() => setReminderTarget(null)}
+        onMarkTaken={handleToggleTaken}
+        onSnooze={handleSnoozeReminder}
+      />
     </div>
   );
 }

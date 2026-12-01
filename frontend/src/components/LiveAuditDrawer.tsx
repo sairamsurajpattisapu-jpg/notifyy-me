@@ -55,7 +55,7 @@ export function LiveAuditDrawer({
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         transition={{ type: "spring", stiffness: 360, damping: 34 }}
-        aria-label="Tinkering Lab Live Audit"
+        aria-label="Clinical Engine Live Audit"
         className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl"
       >
         <div className="flex items-center justify-between bg-slate-900 px-5 py-4 text-white">
@@ -63,10 +63,10 @@ export function LiveAuditDrawer({
             <Cpu className="h-5 w-5 text-emerald-400" />
             <div>
               <h2 className="text-base font-extrabold">
-                Tinkering Lab — Live Audit Inspector
+                Live Document Inspector
               </h2>
               <p className="text-[11px] text-slate-400">
-                Real-time OCR layout, MedGemma JSON &amp; RapidFuzz telemetry
+                Document layout, extracted medicines &amp; salt match details
               </p>
             </div>
           </div>
@@ -81,16 +81,16 @@ export function LiveAuditDrawer({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {/* DPDP Privacy & Engine Mode Badges */}
+          {/* Privacy & Engine Mode Badges */}
           <div className="flex flex-wrap gap-2">
             <span className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
-              DPDP PII Masked: {piiRedactedCount}
+              Personal Details Masked: {piiRedactedCount}
             </span>
             <span className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              OCR: Surya Layout / Fallback
+              Text Scan: Layout OCR
             </span>
             <span className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              VLM: MedGemma 1.5 4B / Deterministic
+              Medicine Reader: Active
             </span>
           </div>
 
@@ -122,11 +122,11 @@ export function LiveAuditDrawer({
                 />
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] font-semibold text-slate-600 tabular-nums">
-                <span>Pre-process: {telemetry.preprocess_ms} ms</span>
-                <span>Surya OCR: {telemetry.ocr_ms} ms</span>
-                <span>MedGemma VLM: {telemetry.vlm_ms} ms</span>
+                <span>Prep: {telemetry.preprocess_ms} ms</span>
+                <span>Text Scan: {telemetry.ocr_ms} ms</span>
+                <span>Medicine Read: {telemetry.vlm_ms} ms</span>
                 <span>
-                  Salt/Lab Audit:{" "}
+                  Salt &amp; Lab Check:{" "}
                   {telemetry.salt_audit_ms + telemetry.lab_audit_ms} ms
                 </span>
               </div>
@@ -172,12 +172,12 @@ export function LiveAuditDrawer({
                 {previewImageUrl ? (
                   <img
                     src={previewImageUrl}
-                    alt="Document preview with OCR bounding boxes"
+                    alt="Scanned document with OCR bounding boxes"
                     className="block w-full object-contain"
                   />
                 ) : (
                   <div className="flex h-40 items-center justify-center text-sm font-semibold text-slate-500">
-                    Upload a document or run a Sandbox preset to inspect OCR
+                    Upload a document or select a Clinical Scenario to inspect OCR
                     boxes.
                   </div>
                 )}
@@ -292,7 +292,7 @@ export function LiveAuditDrawer({
                 ))
               ) : (
                 <p className="text-sm text-slate-500">
-                  Run a prescription scan or Sandbox preset to inspect salt match
+                  Run a prescription scan or select a Clinical Scenario to inspect salt match
                   scores.
                 </p>
               )}
